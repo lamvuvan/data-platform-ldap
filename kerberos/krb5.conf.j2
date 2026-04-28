@@ -1,0 +1,40 @@
+# krb5.conf template (Jinja2)
+# Render on every cluster node + edge nodes that submit Hadoop/Spark jobs.
+# Variables expected:
+#   {{ realm }}                       e.g. DATA.EXAMPLE.COM
+#   {{ realm_lower }}                 e.g. data.example.com
+#   {{ kdc_primary_host }}            FQDN của KDC primary
+#   {{ kdc_secondary_host }}          FQDN của KDC secondary (optional)
+#   {{ admin_server_host }}           FQDN của kadmin server
+
+[libdefaults]
+    default_realm = {{ realm }}
+    dns_lookup_realm = false
+    dns_lookup_kdc = false
+    ticket_lifetime = 24h
+    renew_lifetime = 7d
+    forwardable = true
+    rdns = false
+    udp_preference_limit = 1
+    default_tkt_enctypes = aes256-cts-hmac-sha1-96 aes128-cts-hmac-sha1-96
+    default_tgs_enctypes = aes256-cts-hmac-sha1-96 aes128-cts-hmac-sha1-96
+    permitted_enctypes   = aes256-cts-hmac-sha1-96 aes128-cts-hmac-sha1-96
+
+[realms]
+    {{ realm }} = {
+        kdc = {{ kdc_primary_host }}
+{% if kdc_secondary_host is defined %}
+        kdc = {{ kdc_secondary_host }}
+{% endif %}
+        admin_server = {{ admin_server_host }}
+        default_domain = {{ realm_lower }}
+    }
+
+[domain_realm]
+    .{{ realm_lower }} = {{ realm }}
+    {{ realm_lower }} = {{ realm }}
+
+[logging]
+    default = FILE:/var/log/krb5libs.log
+    kdc     = FILE:/var/log/krb5kdc.log
+    admin_server = FILE:/var/log/kadmind.log

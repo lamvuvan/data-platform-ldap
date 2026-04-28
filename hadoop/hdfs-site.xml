@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  Fragment merge vào hdfs-site.xml trên NameNode (và DataNode khi liên quan).
+  Bật Ranger HDFS plugin làm INode attributes provider để Ranger evaluate
+  policy mỗi lần truy cập path.
+-->
+<configuration>
+
+  <property>
+    <name>dfs.permissions.enabled</name>
+    <value>true</value>
+  </property>
+
+  <property>
+    <name>dfs.namenode.acls.enabled</name>
+    <value>true</value>
+  </property>
+
+  <!-- ============================================================
+       Ranger HDFS plugin
+       Plugin jar phải được cài vào $HADOOP_HDFS_HOME/lib trên NameNode.
+       Sau khi enable, mọi check permission HDFS được Ranger evaluate trước,
+       fallback xuống POSIX nếu policy không match (xfallback config trong
+       ranger-hdfs-security.xml của plugin).
+       ============================================================ -->
+  <property>
+    <name>dfs.namenode.inode.attributes.provider.class</name>
+    <value>org.apache.ranger.authorization.hadoop.RangerHdfsAuthorizer</value>
+  </property>
+
+  <!-- Bật audit log của NN, hữu ích để cross-check Ranger audit -->
+  <property>
+    <name>dfs.namenode.audit.loggers</name>
+    <value>default</value>
+  </property>
+
+  <!-- Khuyến nghị: tắt anonymous web UI, ép SPNEGO -->
+  <property>
+    <name>dfs.web.authentication.kerberos.principal</name>
+    <value>HTTP/_HOST@DATA.EXAMPLE.COM</value>
+  </property>
+  <property>
+    <name>dfs.web.authentication.kerberos.keytab</name>
+    <value>/etc/security/keytabs/spnego.service.keytab</value>
+  </property>
+
+</configuration>

@@ -1,0 +1,105 @@
+{
+  "_comment": "Bootstrap policies — import qua Ranger Admin REST API hoặc UI. Mục tiêu: default-deny + grant tối thiểu để platform hoạt động + 1 sample table-level policy cho data domain. Mọi policy bổ sung cho từng team được quản lý ngoài file này (qua Ranger UI hoặc separate JSON).",
+
+  "policies": [
+    {
+      "_comment": "Service account của Kyuubi/Spark engine cần full quyền để chạy job thay user. Service account này KHÔNG phải end user.",
+      "service": "hive_kyuubi_prod",
+      "name": "platform-service-accounts",
+      "policyType": 0,
+      "isEnabled": true,
+      "isAuditEnabled": true,
+      "resources": {
+        "database": { "values": ["*"], "isExcludes": false, "isRecursive": false },
+        "table":    { "values": ["*"], "isExcludes": false, "isRecursive": false },
+        "column":   { "values": ["*"], "isExcludes": false, "isRecursive": false }
+      },
+      "policyItems": [
+        {
+          "users": ["kyuubi", "spark", "hive"],
+          "groups": [],
+          "accesses": [{ "type": "all", "isAllowed": true }],
+          "delegateAdmin": false
+        }
+      ]
+    },
+
+    {
+      "_comment": "Group data-admins được full quyền — cấp cho data platform team.",
+      "service": "hive_kyuubi_prod",
+      "name": "admins-full-access",
+      "policyType": 0,
+      "isEnabled": true,
+      "isAuditEnabled": true,
+      "resources": {
+        "database": { "values": ["*"], "isExcludes": false, "isRecursive": false },
+        "table":    { "values": ["*"], "isExcludes": false, "isRecursive": false },
+        "column":   { "values": ["*"], "isExcludes": false, "isRecursive": false }
+      },
+      "policyItems": [
+        {
+          "users": [],
+          "groups": ["data-admins"],
+          "accesses": [{ "type": "all", "isAllowed": true }],
+          "delegateAdmin": true
+        }
+      ]
+    },
+
+    {
+      "_comment": "Sample table-level policy: cho group finance-analysts đọc db_finance.*",
+      "service": "hive_kyuubi_prod",
+      "name": "finance-analysts-read-db_finance",
+      "policyType": 0,
+      "isEnabled": true,
+      "isAuditEnabled": true,
+      "resources": {
+        "database": { "values": ["db_finance"], "isExcludes": false, "isRecursive": false },
+        "table":    { "values": ["*"],          "isExcludes": false, "isRecursive": false },
+        "column":   { "values": ["*"],          "isExcludes": false, "isRecursive": false }
+      },
+      "policyItems": [
+        {
+          "users": [],
+          "groups": ["finance-analysts"],
+          "accesses": [{ "type": "select", "isAllowed": true }],
+          "delegateAdmin": false
+        }
+      ]
+    },
+
+    {
+      "_comment": "HDFS: warehouse path chỉ kyuubi/spark/hive được đọc-ghi. Mọi user khác phải đi qua engine.",
+      "service": "hdfs_prod",
+      "name": "warehouse-service-only",
+      "policyType": 0,
+      "isEnabled": true,
+      "isAuditEnabled": true,
+      "resources": {
+        "path": { "values": ["/warehouse"], "isExcludes": false, "isRecursive": true }
+      },
+      "policyItems": [
+        {
+          "users": ["kyuubi", "spark", "hive", "hdfs"],
+          "groups": [],
+          "accesses": [
+            { "type": "read",    "isAllowed": true },
+            { "type": "write",   "isAllowed": true },
+            { "type": "execute", "isAllowed": true }
+          ],
+          "delegateAdmin": false
+        }
+      ],
+      "denyPolicyItems": [
+        {
+          "users": [],
+          "groups": ["public"],
+          "accesses": [
+            { "type": "read",  "isAllowed": true },
+            { "type": "write", "isAllowed": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

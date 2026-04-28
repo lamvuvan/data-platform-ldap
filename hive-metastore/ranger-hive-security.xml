@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  Cấu hình Ranger Hive plugin trên Hive Metastore host.
+  File này thường được install.properties của plugin generate ra,
+  để ở đây làm template phục vụ review/version control.
+-->
+<configuration>
+
+  <property>
+    <name>ranger.plugin.hive.service.name</name>
+    <value>hive_metastore_prod</value>
+    <description>Tên service trong Ranger Admin UI cho HMS.</description>
+  </property>
+
+  <property>
+    <name>ranger.plugin.hive.policy.rest.url</name>
+    <value>https://ranger-admin.data.example.com:6182</value>
+  </property>
+
+  <property>
+    <name>ranger.plugin.hive.policy.source.impl</name>
+    <value>org.apache.ranger.admin.client.RangerAdminRESTClient</value>
+  </property>
+
+  <!-- Cache policy ra disk để chịu được Ranger Admin downtime -->
+  <property>
+    <name>ranger.plugin.hive.policy.cache.dir</name>
+    <value>/var/lib/ranger/hive_metastore_prod/policycache</value>
+  </property>
+
+  <property>
+    <name>ranger.plugin.hive.policy.pollIntervalMs</name>
+    <value>30000</value>
+  </property>
+
+  <!-- TLS truststore để verify Ranger Admin cert -->
+  <property>
+    <name>ranger.plugin.hive.policy.rest.ssl.config.file</name>
+    <value>/etc/hive/conf/ranger-policymgr-ssl.xml</value>
+  </property>
+
+  <!-- Tag-based policies (optional, để sau cho data classification) -->
+  <property>
+    <name>ranger.plugin.hive.tag.rest.url</name>
+    <value>https://ranger-admin.data.example.com:6182</value>
+  </property>
+
+</configuration>

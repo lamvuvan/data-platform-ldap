@@ -1,0 +1,73 @@
+{
+  "_comment": "Service definition cho Kyuubi/Spark plugin. Có thể bỏ qua file này và reuse service-def 'hive' (id=3) — đa số deployment làm vậy. File này chỉ cần khi muốn tách namespace/policy giữa HMS và Spark layer.",
+  "name": "spark",
+  "displayName": "Spark (Kyuubi)",
+  "implClass": "org.apache.ranger.services.hive.RangerServiceHive",
+  "label": "Spark Authz (Kyuubi)",
+  "description": "Apache Spark via Kyuubi — Ranger plugin authorizes Catalyst plans before execution.",
+  "guid": "auto-generate-on-import",
+  "resources": [
+    {
+      "itemId": 1,
+      "name": "database",
+      "type": "string",
+      "level": 10,
+      "mandatory": true,
+      "lookupSupported": true,
+      "recursiveSupported": false,
+      "excludesSupported": true,
+      "matcher": "org.apache.ranger.plugin.resourcematcher.RangerDefaultResourceMatcher",
+      "matcherOptions": { "wildCard": "true", "ignoreCase": "true" },
+      "label": "Database",
+      "description": "Hive/Spark database"
+    },
+    {
+      "itemId": 2,
+      "name": "table",
+      "type": "string",
+      "level": 20,
+      "parent": "database",
+      "mandatory": true,
+      "lookupSupported": true,
+      "recursiveSupported": false,
+      "excludesSupported": true,
+      "matcher": "org.apache.ranger.plugin.resourcematcher.RangerDefaultResourceMatcher",
+      "matcherOptions": { "wildCard": "true", "ignoreCase": "true" },
+      "label": "Table",
+      "description": "Hive/Spark table"
+    },
+    {
+      "itemId": 3,
+      "name": "column",
+      "type": "string",
+      "level": 30,
+      "parent": "table",
+      "mandatory": true,
+      "lookupSupported": true,
+      "recursiveSupported": false,
+      "excludesSupported": true,
+      "matcher": "org.apache.ranger.plugin.resourcematcher.RangerDefaultResourceMatcher",
+      "matcherOptions": { "wildCard": "true", "ignoreCase": "true" },
+      "label": "Column",
+      "description": "Cột — giai đoạn này luôn '*' vì policy chỉ ở mức table."
+    }
+  ],
+  "accessTypes": [
+    { "itemId": 1, "name": "select", "label": "select" },
+    { "itemId": 2, "name": "update", "label": "update" },
+    { "itemId": 3, "name": "create", "label": "Create" },
+    { "itemId": 4, "name": "drop",   "label": "Drop"   },
+    { "itemId": 5, "name": "alter",  "label": "Alter"  },
+    { "itemId": 6, "name": "index",  "label": "Index"  },
+    { "itemId": 7, "name": "all",    "label": "All",
+      "impliedGrants": ["select","update","create","drop","alter","index"] }
+  ],
+  "configs": [
+    { "itemId": 1, "name": "username",                  "type": "string",   "mandatory": true,  "label": "Username" },
+    { "itemId": 2, "name": "password",                  "type": "password", "mandatory": true,  "label": "Password" },
+    { "itemId": 3, "name": "jdbc.driverClassName",      "type": "string",   "mandatory": true,
+      "defaultValue": "org.apache.hive.jdbc.HiveDriver", "label": "JDBC Driver" },
+    { "itemId": 4, "name": "jdbc.url",                  "type": "string",   "mandatory": true,
+      "defaultValue": "jdbc:hive2://kyuubi.data.example.com:10009/default", "label": "JDBC URL" }
+  ]
+}

@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="configuration.xsl"?>
+<!--
+  Fragment để merge vào core-site.xml hiện tại trên mọi Hadoop node.
+  Mục tiêu: cho phép Kyuubi/Hive impersonate end user (proxyUser) đúng quy chuẩn.
+-->
+<configuration>
+
+  <!-- ============================================================
+       Authentication mode
+       ============================================================ -->
+  <!-- Khi đã enable Kerberos, đặt giá trị "kerberos".
+       Trong giai đoạn chưa Kerberize, để "simple" và áp dụng các
+       interim mitigation trong docs/runbook.md (firewall HDFS port). -->
+  <property>
+    <name>hadoop.security.authentication</name>
+    <value>kerberos</value>
+  </property>
+
+  <property>
+    <name>hadoop.security.authorization</name>
+    <value>true</value>
+  </property>
+
+  <property>
+    <name>hadoop.rpc.protection</name>
+    <value>authentication</value>
+  </property>
+
+  <!-- ============================================================
+       Proxy user cho Kyuubi
+       Cho phép service account 'kyuubi' impersonate bất kỳ end user
+       (giới hạn theo group/host nếu muốn chặt hơn).
+       ============================================================ -->
+  <property>
+    <name>hadoop.proxyuser.kyuubi.hosts</name>
+    <value>*</value>
+    <description>
+      Liệt kê FQDN các Kyuubi server host nếu muốn restrict.
+      Production: thay '*' bằng danh sách host cụ thể, comma-separated.
+    </description>
+  </property>
+  <property>
+    <name>hadoop.proxyuser.kyuubi.groups</name>
+    <value>*</value>
+    <description>
+      Có thể giới hạn chỉ proxy những group đã sync từ LDAP, ví dụ:
+      data-analysts,data-engineers,data-admins
+    </description>
+  </property>
+  <property>
+    <name>hadoop.proxyuser.kyuubi.users</name>
+    <value>*</value>
+  </property>
+
+  <!-- ============================================================
+       Proxy user cho Hive Metastore (giữ tương thích)
+       ============================================================ -->
+  <property>
+    <name>hadoop.proxyuser.hive.hosts</name>
+    <value>*</value>
+  </property>
+  <property>
+    <name>hadoop.proxyuser.hive.groups</name>
+    <value>*</value>
+  </property>
+
+  <!-- ============================================================
+       Group mapping → đọc từ LDAP để mapping user → group
+       (đồng bộ với group mà Ranger sync về)
+       ============================================================ -->
+  <property>
+    <name>hadoop.security.group.mapping</name>
+    <value>org.apache.hadoop.security.LdapGroupsMapping</value>
+  </property>
+  <property>
+    <name>hadoop.security.group.mapping.ldap.url</name>
+    <value>ldaps://ldap.example.com:636</value>
+  </property>
+  <property>
+    <name>hadoop.security.group.mapping.ldap.bind.user</name>
+    <value>cn=hadoop-bind,ou=ServiceAccounts,dc=example,dc=com</value>
+  </property>
+  <property>
+    <name>hadoop.security.group.mapping.ldap.bind.password.file</name>
+    <value>/etc/hadoop/conf/ldap-bind.password</value>
+  </property>
+  <property>
+    <name>hadoop.security.group.mapping.ldap.base</name>
+    <value>dc=example,dc=com</value>
+  </property>
+  <property>
+    <name>hadoop.security.group.mapping.ldap.search.filter.user</name>
+    <value>(&amp;(objectClass=person)(sAMAccountName={0}))</value>
+  </property>
+  <property>
+    <name>hadoop.security.group.mapping.ldap.search.filter.group</name>
+    <value>(objectClass=group)</value>
+  </property>
+
+</configuration>
